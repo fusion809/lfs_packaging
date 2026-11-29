@@ -7,7 +7,7 @@ version=$(gnu_ver $name)
 depends=(glibc)
 filename="$name-$version.tar.gz"
 direname="${filename/.tar.*/}"
-download_src "https://mirror.freedif.org/pub/blfs/development/w/$filename"
+gnu_download "$name" "$filename"
 unpk_enter "$filename" "$direname"
 cmi --prefix=/usr
 cd ..
