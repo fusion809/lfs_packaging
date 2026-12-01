@@ -74,7 +74,7 @@ EOF
 sudo chmod +x /usr/bin/sage-beta
 sudo tee /usr/share/applications/sage-beta.desktop << EOF
 [Desktop Entry]
-Name=SageMath
+Name=SageMath (beta)
 Exec=gnome-terminal -- /usr/bin/sage-beta
 Type=Application
 Icon=sagemath-beta
@@ -94,7 +94,7 @@ sudo chmod +x /usr/bin/sage-beta-jupyterlab
 
 sudo tee /usr/share/applications/sage-beta-jupyterlab.desktop << EOF
 [Desktop Entry]
-Name=SageMath JupyterLab
+Name=SageMath JupyterLab (beta)
 Exec=gnome-terminal -- /usr/bin/sage-beta-jupyterlab
 Type=Application
 Icon=jupyterlab
