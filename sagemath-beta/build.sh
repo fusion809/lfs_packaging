@@ -2,10 +2,17 @@
 set -e
 name=sagemath-beta
 _name=sage
-repo=$name/$_name
+repo=sagemath/$_name
+get_version() {
+	local up_ver=$(wget -T 5 -t 1 -cqO- https://mirror.aarnet.edu.au/pub/sage/devel/index.html | grep "sage-[0-9a-z.]+" -oE | sed 's/.tar.gz.*//g' | head -n 1 | cut -d '-' -f 2)
+	local inst_ver=$(pkgver $name)
+	local git_ver=$(timeout 5 git ls-remote --tags --refs https://github.com/$repo.git | grep "beta\|rc" | cut -d '/' -f 3 | sort -V | tail -n 1)
+	ver_check "$up_ver" "$inst_ver" "$git_ver" && return
+	fver "$name" "$inst_ver"
+}
 homepage="https://www.sagemath.org/"
 description="Open-source mathematics software system integrating multiple others."
-version=$(wget -T 5 -t 1 -cqO- https://mirror.aarnet.edu.au/pub/sage/devel/index.html | grep "sage-[0-9a-z.]+" -oE | sed 's/.tar.gz.*//g' | head -n 1 | cut -d '-' -f 2)
+version=$(get_version)
 depends=(blas-lapack-git brotli bzip2 cmake dav1d freetype gcc glibc glpk gmp icu lcms2 libaom libavif libffi libjpeg-turbo libpng libtirpc libunwind libwebp libxau libxcb libxdmcp libyaml make mpc mpfr ncurses openblas openjpeg pcre2 python qhull r readline suitesparse svt-av1 tiff xz zlib zstd)
 filename="$_name-$version.tar.gz"
 direname="${filename/.tar.*/}"
