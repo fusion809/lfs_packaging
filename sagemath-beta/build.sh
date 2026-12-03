@@ -1,6 +1,7 @@
 #!/bin/bash
 set -e
 name=sagemath-beta
+names=sage-beta
 _name=sage
 repo=sagemath/$_name
 get_version() {
@@ -38,22 +39,22 @@ until make -j$(nproc); do
     make -j$(nproc)
 done
 "
-sudo ln -sf /opt/$direname /opt/sage-beta
+sudo ln -sf /opt/$direname /opt/$names
 #if [[ "$version" != "$oldver" ]] &&
 #   [[ "$(printf '%s\n' "$version" "$oldver" | sort -V | tail -n1)" == "$version" ]]; then
 #    sudo rm -rf /opt/sage-$oldver
 #fi
 
-if ! [[ -f /usr/share/pixmaps/sagemath-beta.png ]]; then
-    sudo wget -c https://pbs.twimg.com/profile_images/464486563427004417/CoAviUnx_400x400.png -O /usr/share/pixmaps/sagemath-beta.png
+if ! [[ -f /usr/share/pixmaps/$name.png ]]; then
+    sudo wget -c https://pbs.twimg.com/profile_images/464486563427004417/CoAviUnx_400x400.png -O /usr/share/pixmaps/$name.png
 fi
 
-if ! [[ -f /usr/share/icons/hicolor/512x512/apps/sagemath-beta.png ]]; then
-    sudo cp /usr/share/pixmaps/sagemath.png /usr/share/icons/hicolor/512x512/apps/sagemath-beta.png
+if ! [[ -f /usr/share/icons/hicolor/512x512/apps/$name.png ]]; then
+    sudo cp /usr/share/pixmaps/sagemath.png /usr/share/icons/hicolor/512x512/apps/$name.png
 fi
 
 # Find python version dynamically from venv directory
-venv_dir=$(find /opt/sage-beta/var/lib/sage -maxdepth 1 -type d -name "venv-python*" | head -n 1)
+venv_dir=$(find /opt/$names/var/lib/sage -maxdepth 1 -type d -name "venv-python*" | head -n 1)
 
 # Symlink sage binary into /opt/$direname/bin
 sudo ln -sf "$venv_dir/bin/sage" /opt/$direname/bin/sage
@@ -68,40 +69,40 @@ sudo ln -sf "$venv_dir/bin/sage" /opt/$direname/bin/sage
 #EOF
 #sudo chmod +x /etc/profile.d/sagemath.sh
 
-sudo tee /usr/bin/sage-beta << EOF
+sudo tee /usr/bin/$names << EOF
 #!/bin/bash
-export SAGE_ROOT=/opt/sage-beta
+export SAGE_ROOT=/opt/$names
 export VENV_ROOT=\$(ls \$SAGE_ROOT/var/lib/sage/venv-python* -ld | rev \
 	| cut -d ' ' -f 1 | rev)
 export PATH=\$PATH:\$SAGE_ROOT/bin:\$VENV_ROOT/bin
 export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:\$SAGE_ROOT/lib:\$VENV_ROOT/lib
 \$SAGE_ROOT/bin/sage "\$@"
 EOF
-sudo chmod +x /usr/bin/sage-beta
-sudo tee /usr/share/applications/sage-beta.desktop << EOF
+sudo chmod +x /usr/bin/$names
+sudo tee /usr/share/applications/$names.desktop << EOF
 [Desktop Entry]
 Name=SageMath (beta)
-Exec=gnome-terminal -- /usr/bin/sage-beta
+Exec=gnome-terminal -- /usr/bin/$names
 Type=Application
-Icon=sagemath-beta
+Icon=$name
 Categories=Development;Education;Math;Science;
 EOF
 
-sudo tee /usr/bin/sage-beta-jupyterlab << EOF
+sudo tee /usr/bin/$names-jupyterlab << EOF
 #!/bin/bash
-export SAGE_ROOT=/opt/sage-beta
+export SAGE_ROOT=/opt/$names
 export VENV_ROOT=\$(ls \$SAGE_ROOT/var/lib/sage/venv-python* -ld | rev \
 	| cut -d ' ' -f 1 | rev)
 export PATH=\$PATH:\$SAGE_ROOT/bin:\$VENV_ROOT/bin
 export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:\$SAGE_ROOT/lib:\$VENV_ROOT/lib
 \$SAGE_ROOT/bin/sage -n jupyterlab
 EOF
-sudo chmod +x /usr/bin/sage-beta-jupyterlab
+sudo chmod +x /usr/bin/$names-jupyterlab
 
-sudo tee /usr/share/applications/sage-beta-jupyterlab.desktop << EOF
+sudo tee /usr/share/applications/$names-jupyterlab.desktop << EOF
 [Desktop Entry]
 Name=SageMath JupyterLab (beta)
-Exec=gnome-terminal -- /usr/bin/sage-beta-jupyterlab
+Exec=gnome-terminal -- /usr/bin/$names-jupyterlab
 Type=Application
 Icon=jupyterlab
 Categories=Development;Education;Math;Science;
