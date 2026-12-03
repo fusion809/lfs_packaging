@@ -60,4 +60,4 @@ cd ${data_filename/.tar.*/}
 sudo make prefix=/usr install
 cd ../..
 rm -rf "$filename" "$direname" "$data_filename"
-echo "$version\n$dversion" | sudo tee "/var/lib/custom-packages/$name"
+printf '%s\n%s\n' "$version" "$dversion" | sudo tee "/var/lib/custom-packages/$name"
