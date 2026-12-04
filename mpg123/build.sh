@@ -8,7 +8,7 @@ version=$(gh_ver $repo)
 depends=(alsa-lib dbus flac gcc glibc jack-git lame libogg libsndfile libvorbis libxau libxcb libxdmcp opus portaudio pulseaudio sdl2-compat systemd)
 filename="$name-$version.tar.bz2"
 direname="${filename/.tar.*/}"
-sf_dowload "$name" "$version" "$filename"
+sf_download "$name" "$version" "$filename"
 unpk_enter "$filename" "$direname"
 cmi --prefix=/usr
 cd ../
