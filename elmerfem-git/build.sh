@@ -9,8 +9,8 @@ version=$(gh_com $repo)
 filename="$_name-$version.tar.gz"
 direname="${filename/.tar.*/}"
 depends=(mumps openmpi netcdf-fortran cli11 qwt)
-gha_download "$repo" "$version" "$filename"
-unpk_enter "$filename" "$direname"
+download_github "$repo"
+cd $_name
 python3 - <<'PY'
 from pathlib import Path
 
@@ -59,6 +59,4 @@ Name=ElmerGUI
 Categories=Science;Physics;
 StartupWMClass=ElmerGUI
 EOF
-cd ..
-rm -rf "$filename" "$direname"
 echo "$version" | sudo tee "/var/lib/custom-packages/$name"
