@@ -9,8 +9,12 @@ description="Open-source mathematics software system integrating multiple others
 version=$(gh_com $repo)
 depends=(blas-lapack-git brotli bzip2 cmake dav1d freetype gcc glibc glpk gmp icu lcms2 libaom libavif libffi libjpeg-turbo libpng libtirpc libunwind libwebp libxau libxcb libxdmcp libyaml make mpc mpfr ncurses openblas openjpeg pcre2 python qhull r readline suitesparse svt-av1 tiff xz zlib zstd)
 direname="$name-$version"
+if [[ -n $_name ]]; then
+	sudo chown $USER -R  $_name
+fi
 download_github "$repo"
-oldver=$(pkgver $name)
+cd $_name
+git checkout $version
 sudo rm -rf /opt/$direname
 sudo mkdir -p /opt/$direname
 
@@ -19,8 +23,8 @@ if ! [[ -d /home/builder ]]; then
 fi
 
 sudo chown -R builder /opt/$direname .
-#sudo systemctl restart ntpd
 sudo -u builder -H bash -c "
+./bootstrap
 ./configure --prefix=/opt/$direname --with-python=/usr/bin/python3 --with-sage-venv=yes --disable-editable
 until make -j$(nproc); do
     sudo systemctl restart ntpd
