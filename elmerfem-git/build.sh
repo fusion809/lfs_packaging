@@ -46,6 +46,7 @@ print(f"Updated {path}")
 PY
 cmaki -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DWITH_OpenMP:BOOLEAN=TRUE -DWITH_MPI:BOOLEAN=TRUE -DWITH_ElmerIce:BOOLEAN=TRUE -DWITH_Mumps:BOOL=TRUE -DWITH_ELMERGUI=TRUE -DWITH_QT6=TRUE -DCMAKE_PREFIX_PATH=$CMAKE_PREFIX_PATH:/usr/lib/netCDF
 cd ..
+sudo rm -rf build
 sudo install -Dm644 ElmerGUI/Application/images/logo.png /usr/share/pixmaps/elmerfem.png
 sudo tee /usr/share/applications/elmerfem.desktop << EOF
 [Desktop Entry]
