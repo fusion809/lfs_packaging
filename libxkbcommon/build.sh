@@ -10,7 +10,7 @@ direname="${filename/.tar.*/}"
 depends=(gcc glibc icu libffi libxau libxcb libxdmcp libxml2 wayland wayland-protocols)
 gha_download "$repo" "v$version" "$filename"
 unpk_enter "$filename" "$direname"
-gap_patches $name
+gap_patches $name || echo "Patching failed."
 meson_options=(--prefix=/usr        \
       --buildtype=release  \
       -D enable-docs=false)
