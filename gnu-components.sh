@@ -59,7 +59,7 @@ function glib_ver {
 function wgnu_ver {
 	if [[ "$1" == "grub" ]]; then
 		wget -cqO- -T 5 -t 1 https://gitlab.freedesktop.org/gnu-grub/grub/-/tags \
-			| grep "grub-[0-9]+\.[0-9]+" -oE | cut -d '-' -f 2 | uniq | sort -V \
+			| grep -v "rc" | grep "grub-[0-9]+\.[0-9]+" -oE | cut -d '-' -f 2 | uniq | sort -V \
 			| tail -n 1
 	else
     		wget -cqO- -T 5 -t 1 "https://ftp.gnu.org/gnu/$1/" 2>/dev/null \
