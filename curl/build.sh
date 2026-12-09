@@ -15,7 +15,7 @@ version=$(get_version)
 filename="$name-$version.tar.xz"
 direname="${filename/.tar.*/}"
 depends=(brotli cyrus-sasl glibc libidn2 libpsl libpsl libunistring libunistring make-ca nghttp2 nghttp2 openldap openssl zlib zstd)
-download_src "https://curl.se/download/$filename"
+ghr_download "$repo" "$name-$(echo $version | sed 's/\./_/g')" "$filename"
 unpk_enter "$filename" "$direname"
 cmi --prefix=/usr --disable-static --with-openssl --with-ca-path=/etc/ssl/certs
 sudo su -c "rm -rf docs/examples/.deps &&
