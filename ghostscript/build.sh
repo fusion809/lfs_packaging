@@ -13,7 +13,7 @@ ghr_download "$repo" "gs$verd" "$filename"
 unpk_enter "$filename" "$direname"
 # Remove system-wide installed dependencies
 rm -rf freetype lcms2mt jpeg libpng openjpeg zlib
-./configure --prefix=/usr --disable-compile-inits --with-system-tiff CFLAGS="${CFLAGS:--g -O3} -fPIC"
+./configure --prefix=/usr --disable-compile-inits --with-system-libtiff CFLAGS="${CFLAGS:--g -O3} -fPIC"
 make -j$(nproc)
 make so -j$(nproc)
 sudo make install
