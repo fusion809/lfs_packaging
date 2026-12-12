@@ -98,5 +98,7 @@ Categories=Development;Education;Math;Science;
 EOF
 
 sudo chown -R root:root /opt/$direname
-
+for element in $(ls -d /opt/sagemath-git-* | grep -v "$version" | sed 's|.*/opt/sagemath-git-||g'); do
+    sudo rm -rf "/opt/sagemath-git-$element"
+done
 echo "$version" | sudo tee "/var/lib/custom-packages/$name"
