@@ -16,6 +16,7 @@ filename="apache-$_name-$version-bin.tar.gz"
 direname="apache-$_name-$version"
 download_src "https://dlcdn.apache.org/maven/maven-$(echo $version | cut -d '.' -f 1)/$version/binaries/$filename"
 unpk_enter "$filename" "$direname"
+sudo rm -rf /opt/maven
 sudo mkdir -p /opt/maven/
 for i in bin lib boot conf
 do
