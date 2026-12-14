@@ -12,13 +12,13 @@ function gsf_ver {
 		    | sed 's/.*release.//g' | sort -V | tail -n 1
     else
     	timeout 5 git ls-remote --tags --refs $URL 2>/dev/null \
-	| grep -E "tags/(v?[0-9.]+|${name}-[0-9.]+)" | sed "s/$name-//g" \
+	| grep -E "tags/(v?[0-9.]+|${name}-[0-9.]+)" | grep -v "test\|beta\|rc\|alpha" | sed "s/$name-//g" \
 	| cut -d '/' -f 3 | sed 's/^v//g' | sort -V | tail -n 1
     fi
 }
 
 function wsf_ver {
     wget -T 5 -t 1 -cqO- https://sourceforge.net/p/$1/ref/master/tags/ \
-	| grep -oE "ci/[v]*[0-9]+\.[0-9]+\.[0-9]+" | cut -d '/' -f 2 \
+	| grep -oE "ci/[v]*[0-9]+\.[0-9]+\.[0-9]+" | grep -v "alpha\|beta\|test\|rc" | cut -d '/' -f 2 \
 	| sed 's/v//g' | tail -n 1
 }

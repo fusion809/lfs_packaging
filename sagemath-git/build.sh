@@ -29,6 +29,8 @@ sudo -u builder -H bash -c "
 until make -j$(nproc); do
     sudo systemctl restart ntpd
     export SAGE_KEEP_BUILD_SPKGS=yes
+    sed -i.bak '1i#include <ctime>' \
+    /opt/$direname/var/tmp/sage/build/brial-1.2.15/src/groebner/src/interpolate.cc
     make -j$(nproc)
 done
 "
