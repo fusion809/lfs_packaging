@@ -17,7 +17,7 @@ version=$(get_version)
 filename="$_name-$version-binary.tar.gz"
 direname="jmol-$version"
 depends=(java)
-download_src "$url/Version%20${version%.*}/Jmol%20$version/$filename"
+download_src "$url/Version%20${version%.*}/Jmol-$version/$filename"
 unpk_enter "$filename" "$direname"
 sudo mkdir -p /usr/share/jmol
 sudo cp *.jar /usr/share/jmol

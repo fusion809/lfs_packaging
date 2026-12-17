@@ -11,7 +11,6 @@ direname="${filename/.tar.*/}"
 # Kernel config options required
 download_src "https://www.x.org/pub/individual/xserver/$filename"
 unpk_enter "$filename" "$direname"
-gap_patches $name
 meson_options=(
 	--prefix=/usr \
 	--localstatedir=/var \

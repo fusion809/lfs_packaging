@@ -22,19 +22,70 @@ if ! [[ -d /home/builder ]]; then
 	sudo useradd -m builder
 fi
 
+SAGE="$PWD"
+
+mkdir -p "$SAGE/build/pkgs/brial/patches"
+
+cat > "$SAGE/build/pkgs/brial/patches/interpolate-ctime.patch" <<'PATCH'
+--- a/groebner/src/interpolate.cc
++++ b/groebner/src/interpolate.cc
+@@ -1,0 +1 @@
++#include <ctime>
+PATCH
+
+python3 - "$SAGE/build/pkgs/brial/package-version.txt" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+p = Path(sys.argv[1])
+version = p.read_text().strip()
+
+if not re.search(r'\.p\d+$', version):
+    version += ".p0"
+    p.write_text(version + "\n")
+
+print(f"BRiAl package version: {version}")
+PY
 sudo chown -R builder /opt/$direname .
 sudo -u builder -H bash -c "
+unset PATH
+unset LD_LIBRARY_PATH
+unset SAGE_ROOT
+    unset SAGE_LOCAL
+    unset SAGE_VENV
+    unset PYTHONPATH
+    unset LD_LIBRARY_PATH
+    unset PKG_CONFIG_PATH
+    unset CMAKE_PREFIX_PATH
+    unset CPATH
+    unset CPLUS_INCLUDE_PATH
+    unset C_INCLUDE_PATH
+    unset CPPFLAGS
+    unset CXXFLAGS
+    unset LDFLAGS
+export PATH=/usr/bin:/usr/sbin:/sbin:/bin:/opt/qt6/bin:/opt/jdk/bin:/opt/$direname/bin:/opt/$direname/var/lib/sage/venv-python3.15/bin
+export LD_LIBRARY_PATH=/opt/$direname/lib:/opt/$direname/var/lib/sage/venv-python3.15/lib:/opt/qt6/lib:/opt/jdk/lib:/usr/lib
+rm -rf build/sage-distro
 ./bootstrap
-./configure --prefix=/opt/$direname --with-python=/usr/bin/python3 --with-sage-venv=yes --disable-editable
+./configure --prefix=/opt/$direname --with-python=/usr/bin/python3 --with-sage-venv=yes --disable-editable --enable-pari
+export SAGE_KEEP_BUILT_SPKGS=yes
+sudo systemctl reset-failed ntpd 2>/dev/null || true
+sudo systemctl restart ntpd || true
+attempt=1
+max_attempts=5
 until make -j$(nproc); do
-    sudo systemctl restart ntpd
-    export SAGE_KEEP_BUILD_SPKGS=yes
-    sed -i.bak '1i#include <ctime>' \
-    /opt/$direname/var/tmp/sage/build/brial-1.2.15/src/groebner/src/interpolate.cc
-    make -j$(nproc)
+    if (( attempt >= max_attempts )); then
+        echo "make failed after \$attempt attempts" >&2
+        exit 1
+    fi
+    attempt=\$((attempt + 1))
+    sudo systemctl reset-failed ntpd 2>/dev/null || true
+    sudo systemctl restart ntpd || true
+    sleep 5
 done
 "
-sudo ln -sf /opt/$direname /opt/$names
+sudo ln -sfn /opt/$direname /opt/$names
 
 if ! [[ -f /usr/share/pixmaps/$name.png ]]; then
     sudo wget -c https://pbs.twimg.com/profile_images/464486563427004417/CoAviUnx_400x400.png -O /usr/share/pixmaps/$name.png
@@ -66,7 +117,7 @@ export SAGE_ROOT=/opt/$names
 export VENV_ROOT=\$(ls \$SAGE_ROOT/var/lib/sage/venv-python* -ld | rev \
 	| cut -d ' ' -f 1 | rev)
 export PATH=\$PATH:\$SAGE_ROOT/bin:\$VENV_ROOT/bin
-export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:\$SAGE_ROOT/lib:\$VENV_ROOT/lib
+export LD_LIBRARY_PATH=\$SAGE_ROOT/lib:\$VENV_ROOT/lib:\$LD_LIBRARY_PATH
 \$SAGE_ROOT/bin/sage "\$@"
 EOF
 sudo chmod +x /usr/bin/$names
@@ -85,7 +136,7 @@ export SAGE_ROOT=/opt/$names
 export VENV_ROOT=\$(ls \$SAGE_ROOT/var/lib/sage/venv-python* -ld | rev \
 	| cut -d ' ' -f 1 | rev)
 export PATH=\$PATH:\$SAGE_ROOT/bin:\$VENV_ROOT/bin
-export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:\$SAGE_ROOT/lib:\$VENV_ROOT/lib
+export LD_LIBRARY_PATH=\$SAGE_ROOT/lib:\$VENV_ROOT/lib:\$LD_LIBRARY_PATH
 \$SAGE_ROOT/bin/sage -n jupyterlab
 EOF
 sudo chmod +x /usr/bin/$names-jupyterlab
