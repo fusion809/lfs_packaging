@@ -76,7 +76,7 @@ attempt=1
 max_attempts=5
 until make -j$(nproc); do
     if (( attempt >= max_attempts )); then
-        echo "make failed after \$attempt attempts" >&2
+        printf %s\n 'make failed after max attempts' >&2
         exit 1
     fi
     attempt=\$((attempt + 1))
@@ -96,21 +96,12 @@ if ! [[ -f /usr/share/icons/hicolor/512x512/apps/$name.png ]]; then
 fi
 
 # Find python version dynamically from venv directory
-venv_dir=$(find /opt/$names/var/lib/sage -maxdepth 1 -type d -name "venv-python*" | head -n 1)
+venv_dir=$(find /opt/$direname/var/lib/sage -maxdepth 1 -type d -name "venv-python*" | head -n 1)
 
 # Symlink sage binary into /opt/$direname/bin
 sudo ln -sf "$venv_dir/bin/sage" /opt/$direname/bin/sage
 
-# Environment setup
-#sudo tee /etc/profile.d/sagemath.sh << EOF
-#export SAGE_ROOT=/opt/sage
-#export VENV_ROOT=\$(ls \$SAGE_ROOT/var/lib/sage/venv-python* -ld | rev \
-#| cut -d ' ' -f 1 | rev)
-#pathappend \$SAGE_ROOT/bin:\$VENV_ROOT/bin
-#pathappend \$SAGE_ROOT/lib:\$VENV_ROOT/lib LD_LIBRARY_PATH
-#EOF
-#sudo chmod +x /etc/profile.d/sagemath.sh
-
+# Launch scripts and desktop config files
 sudo tee /usr/bin/$names << EOF
 #!/bin/bash
 export SAGE_ROOT=/opt/$names
@@ -154,4 +145,5 @@ sudo chown -R root:root /opt/$direname
 for element in $(ls -d /opt/sagemath-git-* | grep -v "$version" | sed 's|.*/opt/sagemath-git-||g'); do
     sudo rm -rf "/opt/sagemath-git-$element"
 done
+sudo rm -rf /opt/$direname/var/tmp $venv_dir/var/tmp
 echo "$version" | sudo tee "/var/lib/custom-packages/$name"

@@ -37,7 +37,7 @@ meson_options=(
     -D sbat-distro-url=https://www.linuxfromscratch.org/lfs/
 )
 echo "Rm systemd-udev-control.socket as it causes build failure"
-sudo rm -rf /usr/lib/systemd/system/systemd-udev-control.socket
+sudo rm -rf /usr/lib/systemd/system/systemd-udev-control.socket /usr/lib/systemd/systemd-networkd
 mni "${meson_options[@]}"
 sudo tar -xf ../../$_filename \
     --no-same-owner --strip-components=1 \

@@ -121,7 +121,7 @@ function ghl_ver {
 			| cut -d '/' -f 3 | sort -V | tail -n 1
 	elif [[ "$1" == "golang/go" ]]; then
 		timeout 5 git ls-remote --tags --refs "$URL" \
-		| grep "tags/go[0-9.]+" -oE | sed 's/.*go//g' | sort -V | tail -n 1
+		grep -v "rc\|alpha\|beta" | grep "tags/go[0-9.]+" -oE | sed 's/.*go//g' | sort -V | tail -n 1
 	elif [[ "$1" == "flatpak/flatpak" ]]; then
 		timeout 5 git ls-remote --tags --refs "$URL" \
 		| grep "tags/[0-9]+\.[0-9]*[02468]\.[0-9]+" -oE | sed 's|tags/||g' | sort -V | tail -n 1
@@ -175,7 +175,7 @@ function ght_ver {
 		wget -T 5 -t 1 -cqO- https://github.com/$1/tags/ | grep "tag/v[0-9a-z.-]+" -oE | grep -v "alpha\|rc\|beta" | sed 's|tag/v||g' | sort -V | tail -n 1
 		return
 	elif [[ "$1" == "golang/go" ]]; then
-		wget -T 5 -t 1 -cqO- https://github.com/golang/go/tags | grep "tag/go[0-9.]+" -oE | sed 's/.*go//g' | sort -V | tail -n 1
+		wget -T 5 -t 1 -cqO- https://github.com/golang/go/tags | grep -v "alpha\|beta\|rc" | grep "tag/go[0-9.]+" -oE | sed 's/.*go//g' | sort -V | tail -n 1
 		return
 	elif [[ "$1" == "open-mpi/hwloc" ]]; then
 		wget -T 5 -t 1 -cqO- https://github.com/open-mpi/hwloc/tags | grep -vE "rc[0-9.]+|branch" | grep "hwloc-[0-9.]+" -oE | grep -v "\.$" | cut -d '-' -f 2 | uniq | sort -V | tail -n 1
