@@ -6,7 +6,7 @@ repo=ad-si/$_name
 homepage="https://github.com/ad-si/Woxi"
 description="Open-source Mathematica alternative written in Rust - git build."
 #version=$(gh_com $repo)
-version=8095d0107624b93f92e41cf4b1447509c107aef1
+version=926f9e06e58cf7afe408d7e458e6400399314877
 depends=(gcc glibc rust)
 conflicts=(woxi)
 download_github "$repo"
