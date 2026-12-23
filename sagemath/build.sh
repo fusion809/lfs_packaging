@@ -24,8 +24,9 @@ fi
 sudo chown -R builder /opt/$direname .
 #sudo systemctl restart ntpd
 sudo -u builder -H bash -c "
-export PATH=$PATH:/home/fusion809/miniconda3/bin
-./configure --prefix=/opt/$direname --with-python=/home/fusion809/miniconda3/bin/python3 --with-sage-venv=yes --disable-editable
+#export PATH=$PATH:/home/fusion809/miniconda3/bin
+./configure --prefix=/opt/$direname --with-sage-venv=yes --disable-editable  
+#--with-python=/home/fusion809/miniconda3/bin/python3
 until make -j$(nproc); do
     sudo systemctl restart ntpd
     export SAGE_KEEP_BUILD_SPKGS=yes
@@ -67,8 +68,9 @@ sudo tee /usr/bin/sage << EOF
 export SAGE_ROOT=/opt/sage
 export VENV_ROOT=\$(ls \$SAGE_ROOT/var/lib/sage/venv-python* -ld | rev \
 	| cut -d ' ' -f 1 | rev)
-export PATH=\$PATH:\$HOME/miniconda3/bin:\$SAGE_ROOT/bin:\$VENV_ROOT/bin
-export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:\$HOME/miniconda3/lib:\$SAGE_ROOT/lib:\$VENV_ROOT/lib
+export PATH=\$PATH:\$SAGE_ROOT/bin:\$VENV_ROOT/bin
+#\$HOME/miniconda3/bin
+export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:\$SAGE_ROOT/lib:\$VENV_ROOT/lib
 \$SAGE_ROOT/bin/sage "\$@"
 EOF
 sudo chmod +x /usr/bin/sage
@@ -86,8 +88,8 @@ sudo tee /usr/bin/sage-jupyterlab << EOF
 export SAGE_ROOT=/opt/sage
 export VENV_ROOT=\$(ls \$SAGE_ROOT/var/lib/sage/venv-python* -ld | rev \
 	| cut -d ' ' -f 1 | rev)
-export PATH=\$PATH:\$HOME/miniconda3/bin:\$SAGE_ROOT/bin:\$VENV_ROOT/bin
-export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:\$HOME/miniconda3/lib:\$SAGE_ROOT/lib:\$VENV_ROOT/lib
+export PATH=\$PATH:\$SAGE_ROOT/bin:\$VENV_ROOT/bin
+export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:\$SAGE_ROOT/lib:\$VENV_ROOT/lib
 \$SAGE_ROOT/bin/sage -n jupyterlab
 EOF
 sudo chmod +x /usr/bin/sage-jupyterlab
