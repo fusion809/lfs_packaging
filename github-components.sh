@@ -149,6 +149,9 @@ function ght_ver {
 		| grep -E "tags/v[0-9.]+[-rc]*[0-9]*.tar.gz" | sed 's|.*tags/v||g' \
 		| sed 's/.tar.gz.*//g' | sort -V | tail -n 1
 		return
+	elif [[ "$1" == "sagemath/sage" ]]; then
+		wget -T 5 -t 1 -cqO- https://github.com/sagemath/sage/tags | grep -v "alpha\|beta\|rc" | grep "/tag/[0-9.]+" -oE | cut -d '/' -f 3
+		return
 	elif [[ "$1" == "nodejs/node" ]]; then
 		wget -cqO- -T 5 -t 1 https://github.com/$1/tags | grep "tags/v[0-9.]+" -E | grep ".tar.gz" | sed 's|.*/nodejs/node/archive/refs/tags/v||g' | grep -v "alpha\|beta\|rc" | sed 's|.tar.gz.*||g' | sort -V | tail -n 1
 		return

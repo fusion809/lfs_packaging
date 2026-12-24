@@ -9,7 +9,7 @@ description="Open-source mathematics software system integrating multiple others
 version=$(gh_com $repo)
 depends=(blas-lapack-git brotli bzip2 cmake dav1d freetype gcc glibc glpk gmp icu lcms2 libaom libavif libffi libjpeg-turbo libpng libtirpc libunwind libwebp libxau libxcb libxdmcp libyaml make mpc mpfr ncurses openblas openjpeg pcre2 python qhull r readline suitesparse svt-av1 tiff xz zlib zstd)
 direname="$name-$version"
-if [[ -n $_name ]]; then
+if [[ -d $_name ]]; then
 	sudo chown $USER -R  $_name
 fi
 download_github "$repo"

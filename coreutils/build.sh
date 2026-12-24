@@ -9,7 +9,7 @@ direname="${filename/.tar.*/}"
 depends=(acl attr autoconf automake gcc glibc gmp libcap m4 make openssl patch tar wget xz)
 gnu_download $name $filename
 unpk_enter "$filename" "$direname"
-gap_patches "$name"
+gap_patches "$name" || echo "Patching failed. Continuing..."
 sudo autoreconf -fv
 sudo chown $USER -R .
 automake -af

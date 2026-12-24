@@ -1,19 +1,20 @@
 #!/bin/bash
 set -e
 name=sagemath
+names=sage
 _name=sage
-repo=$name/$_name
+repo=sagemath/$_name
 homepage="https://www.sagemath.org/"
 description="Open-source mathematics software system integrating multiple others."
 version=$(gh_ver $repo)
 depends=(blas-lapack-git brotli bzip2 cmake dav1d freetype gcc glibc glpk gmp icu lcms2 libaom libavif libffi libjpeg-turbo libpng libtirpc libunwind libwebp libxau libxcb libxdmcp libyaml make mpc mpfr ncurses openblas openjpeg pcre2 python qhull r readline suitesparse svt-av1 tiff xz zlib zstd)
-filename="$_name-$version.tar.gz"
-direname="${filename/.tar.*/}"
-download_src "https://mirror.aarnet.edu.au/pub/sage/src/$filename"
-unpk_enter "$filename" "$direname"
-oldver=$(pkgver $name)
-wget -c "https://gitlab.archlinux.org/archlinux/packaging/packages/sagemath/-/raw/main/pari-2.19.patch"
-patch -Np1 -i pari-2.19.patch
+direname="$_name-$version"
+if [[ -d $_name ]]; then
+	sudo chown $USER -R  $_name
+fi
+download_github "$repo"
+cd $_name
+git checkout $version
 sudo rm -rf /opt/$direname
 sudo mkdir -p /opt/$direname
 
@@ -21,92 +22,129 @@ if ! [[ -d /home/builder ]]; then
 	sudo useradd -m builder
 fi
 
+SAGE="$PWD"
+
+mkdir -p "$SAGE/build/pkgs/brial/patches"
+
+cat > "$SAGE/build/pkgs/brial/patches/interpolate-ctime.patch" <<'PATCH'
+--- a/groebner/src/interpolate.cc
++++ b/groebner/src/interpolate.cc
+@@ -1,0 +1 @@
++#include <ctime>
+PATCH
+
+python3 - "$SAGE/build/pkgs/brial/package-version.txt" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+p = Path(sys.argv[1])
+version = p.read_text().strip()
+
+if not re.search(r'\.p\d+$', version):
+    version += ".p0"
+    p.write_text(version + "\n")
+
+print(f"BRiAl package version: {version}")
+PY
 sudo chown -R builder /opt/$direname .
-#sudo systemctl restart ntpd
 sudo -u builder -H bash -c "
-#export PATH=$PATH:/home/fusion809/miniconda3/bin
-./configure --prefix=/opt/$direname --with-sage-venv=yes --disable-editable  
-#--with-python=/home/fusion809/miniconda3/bin/python3
+unset PATH
+unset LD_LIBRARY_PATH
+unset SAGE_ROOT
+    unset SAGE_LOCAL
+    unset SAGE_VENV
+    unset PYTHONPATH
+    unset LD_LIBRARY_PATH
+    unset PKG_CONFIG_PATH
+    unset CMAKE_PREFIX_PATH
+    unset CPATH
+    unset CPLUS_INCLUDE_PATH
+    unset C_INCLUDE_PATH
+    unset CPPFLAGS
+    unset CXXFLAGS
+    unset LDFLAGS
+export PATH=/usr/bin:/usr/sbin:/sbin:/bin:/opt/qt6/bin:/opt/jdk/bin:/opt/$direname/bin:/opt/$direname/var/lib/sage/venv-python3.15/bin
+export LD_LIBRARY_PATH=/opt/$direname/lib:/opt/$direname/var/lib/sage/venv-python3.15/lib:/opt/qt6/lib:/opt/jdk/lib:/usr/lib
+rm -rf build/sage-distro
+./bootstrap
+./configure --prefix=/opt/$direname --with-python=/usr/bin/python3 --with-sage-venv=yes --disable-editable --enable-pari
+export SAGE_KEEP_BUILT_SPKGS=yes
+sudo systemctl reset-failed ntpd 2>/dev/null || true
+sudo systemctl restart ntpd || true
+attempt=1
+max_attempts=5
 until make -j$(nproc); do
-    sudo systemctl restart ntpd
-    export SAGE_KEEP_BUILD_SPKGS=yes
-    make -j$(nproc)
+    if (( attempt >= max_attempts )); then
+        printf %s\n 'make failed after max attempts' >&2
+        exit 1
+    fi
+    attempt=\$((attempt + 1))
+    sudo systemctl reset-failed ntpd 2>/dev/null || true
+    sudo systemctl restart ntpd || true
+    sleep 5
 done
 "
-sudo ln -sf /opt/$direname /opt/sage
-if [[ "$version" != "$oldver" ]] &&
-   [[ "$(printf '%s\n' "$version" "$oldver" | sort -V | tail -n1)" == "$version" ]]; then
-    sudo rm -rf /opt/sage-$oldver
+sudo ln -sfn /opt/$direname /opt/$names
+
+if ! [[ -f /usr/share/pixmaps/$name.png ]]; then
+    sudo wget -c https://pbs.twimg.com/profile_images/464486563427004417/CoAviUnx_400x400.png -O /usr/share/pixmaps/$name.png
 fi
 
-if ! [[ -f /usr/share/pixmaps/sagemath.png ]]; then
-    sudo wget -c https://pbs.twimg.com/profile_images/464486563427004417/CoAviUnx_400x400.png -O /usr/share/pixmaps/sagemath.png
-fi
-
-if ! [[ -f /usr/share/icons/hicolor/512x512/apps/sagemath.png ]]; then
-    sudo cp /usr/share/pixmaps/sagemath.png /usr/share/icons/hicolor/512x512/apps/sagemath.png
+if ! [[ -f /usr/share/icons/hicolor/512x512/apps/$name.png ]]; then
+    sudo cp /usr/share/pixmaps/sagemath.png /usr/share/icons/hicolor/512x512/apps/$name.png
 fi
 
 # Find python version dynamically from venv directory
-venv_dir=$(find /opt/sage/var/lib/sage -maxdepth 1 -type d -name "venv-python*" | head -n 1)
+venv_dir=$(find /opt/$direname/var/lib/sage -maxdepth 1 -type d -name "venv-python*" | head -n 1)
 
 # Symlink sage binary into /opt/$direname/bin
 sudo ln -sf "$venv_dir/bin/sage" /opt/$direname/bin/sage
 
-# Environment setup
-#sudo tee /etc/profile.d/sagemath.sh << EOF
-#export SAGE_ROOT=/opt/sage
-#export VENV_ROOT=\$(ls \$SAGE_ROOT/var/lib/sage/venv-python* -ld | rev \
-#| cut -d ' ' -f 1 | rev)
-#pathappend \$SAGE_ROOT/bin:\$VENV_ROOT/bin
-#pathappend \$SAGE_ROOT/lib:\$VENV_ROOT/lib LD_LIBRARY_PATH
-#EOF
-#sudo chmod +x /etc/profile.d/sagemath.sh
-
-sudo tee /usr/bin/sage << EOF
+# Launch scripts and desktop config files
+sudo tee /usr/bin/$names << EOF
 #!/bin/bash
-export SAGE_ROOT=/opt/sage
+export SAGE_ROOT=/opt/$names
 export VENV_ROOT=\$(ls \$SAGE_ROOT/var/lib/sage/venv-python* -ld | rev \
 	| cut -d ' ' -f 1 | rev)
 export PATH=\$PATH:\$SAGE_ROOT/bin:\$VENV_ROOT/bin
-#\$HOME/miniconda3/bin
-export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:\$SAGE_ROOT/lib:\$VENV_ROOT/lib
+export LD_LIBRARY_PATH=\$SAGE_ROOT/lib:\$VENV_ROOT/lib:\$LD_LIBRARY_PATH
 \$SAGE_ROOT/bin/sage "\$@"
 EOF
-sudo chmod +x /usr/bin/sage
-sudo tee /usr/share/applications/sage.desktop << EOF
+sudo chmod +x /usr/bin/$names
+sudo tee /usr/share/applications/$names.desktop << EOF
 [Desktop Entry]
 Name=SageMath
-Exec=gnome-terminal -- /usr/bin/sage
+Exec=gnome-terminal -- /usr/bin/$names
 Type=Application
-Icon=sagemath
+Icon=$name
 Categories=Development;Education;Math;Science;
 EOF
 
-sudo tee /usr/bin/sage-jupyterlab << EOF
+sudo tee /usr/bin/$names-jupyterlab << EOF
 #!/bin/bash
-export SAGE_ROOT=/opt/sage
+export SAGE_ROOT=/opt/$names
 export VENV_ROOT=\$(ls \$SAGE_ROOT/var/lib/sage/venv-python* -ld | rev \
 	| cut -d ' ' -f 1 | rev)
 export PATH=\$PATH:\$SAGE_ROOT/bin:\$VENV_ROOT/bin
-export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:\$SAGE_ROOT/lib:\$VENV_ROOT/lib
+export LD_LIBRARY_PATH=\$SAGE_ROOT/lib:\$VENV_ROOT/lib:\$LD_LIBRARY_PATH
 \$SAGE_ROOT/bin/sage -n jupyterlab
 EOF
-sudo chmod +x /usr/bin/sage-jupyterlab
+sudo chmod +x /usr/bin/$names-jupyterlab
 
-sudo tee /usr/share/applications/sage-jupyterlab.desktop << EOF
+sudo tee /usr/share/applications/$names-jupyterlab.desktop << EOF
 [Desktop Entry]
 Name=SageMath JupyterLab
-Exec=gnome-terminal -- /usr/bin/sage-jupyterlab
+Exec=gnome-terminal -- /usr/bin/$names-jupyterlab
 Type=Application
 Icon=jupyterlab
 Categories=Development;Education;Math;Science;
 EOF
 
 sudo chown -R root:root /opt/$direname
-
-# Clean up source tree
-cd ..
-sudo rm -rf "$filename" "$direname"
-
+for element in $(ls -d /opt/sage-* | grep -v "$version" | sed 's|.*/opt/sage-||g'); do
+    sudo rm -rf "/opt/sage-$element"
+done
+sudo rm -rf /opt/$direname/var/tmp $venv_dir/var/tmp
 echo "$version" | sudo tee "/var/lib/custom-packages/$name"
+
